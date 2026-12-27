@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081b20">
+<title>Foldlight • A moth puzzle</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{color-scheme:dark;--gold:#fcd391;--mint:#9ae1c8;--milk:#fff0d2;--faint:#9cbeb7}
+body{background:radial-gradient(ellipse at 50% 39%,#153a3b 0%,#0a2429 42%,#05151c 85%);min-height:100vh;min-height:100dvh;margin:0;display:grid;place-items:center;color:var(--milk);font:15px/1.4 "Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(100vw,544px);padding:18px clamp(12px,4vw,24px);text-align:center;user-select:none}
+header,.meta,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1,h2,.species{font-family:Georgia,"Times New Roman",serif;font-weight:400;margin:0}
+h1{font-size:clamp(40px,9.8vw,54px);line-height:1.15;letter-spacing:-.04em}
+h1 i{font-weight:400;color:var(--gold)}
+button{border:1px solid #52736f82;border-radius:13px;font:inherit;font-weight:500;cursor:pointer;min-height:46px;color:var(--milk);background:#173639;transition:background .18s,border-color .2s,transform .2s,box-shadow .2s;touch-action:manipulation}
+button:enabled:active{transform:scale(.95)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+button:disabled{opacity:.45;cursor:default}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}
+header button{display:grid;place-items:center;width:46px;border-radius:50%;background:transparent;color:#c7dcd3}
+header button svg{width:22px;height:22px}
+.meta{margin-top:14px;border-top:1px solid #cccea637;padding-top:9px;position:relative}
+.meta>span:not(.species){color:#b9d4ca;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;flex:1;text-align:left;white-space:nowrap}
+.meta>span:last-child{text-align:right}
+.species{font-size:25px;font-style:italic;color:var(--gold);line-height:1}
+.species:before,.species:after{content:"";display:inline-block;background:var(--gold);width:4px;height:4px;margin:0 11px 6px;transform:rotate(45deg);opacity:.7}
+canvas{display:block;cursor:pointer;touch-action:manipulation;width:100%;max-width:min(496px,62svh);height:auto;margin:5px auto}
+#status{font:normal clamp(17px,4vw,20px)/1.3 Georgia,serif;color:var(--gold);min-height:1.3em;text-wrap:balance}
+#guide{color:#c2d7cf;font-size:clamp(12px,3.2vw,14px);margin:5px 0 16px;text-wrap:balance}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(5px,1.5vw,10px)}
+nav button{border-radius:15px;display:grid;justify-items:center;gap:6px;padding:11px 1px 12px;background:linear-gradient(148deg,#323b35,#1a3030);border-color:#ceaa68a6;box-shadow:inset 0 1px #ffffff0c,0 4px 14px #0001}
+nav small{font-size:clamp(10px,2.9vw,13px);font-weight:500;display:flex;gap:5px;align-items:center}
+nav small span{border:1px solid currentColor;display:grid;place-items:center;width:19px;height:19px;border-radius:50%;line-height:1;font-weight:600}
+nav b{font-size:clamp(18px,5vw,23px);font-weight:500;line-height:1.3;display:flex;align-items:center;gap:6px}
+nav b svg{width:16px;color:#aabfb5}
+nav em{color:var(--gold);font-style:normal}
+nav .ok{background:linear-gradient(145deg,#194541c4,#133438);border-color:#59a69287}
+.ok small,.ok b svg,.ok em{color:var(--mint)}
+nav button:disabled{opacity:.8}
+nav .cue{border-color:#ffda8f;box-shadow:0 0 20px #ffc25f33,inset 0 0 16px #ffc25f25}
+footer{display:grid;grid-template-columns:1fr 1fr 1.28fr;margin-top:14px}
+footer button,.primary,.secondary{display:flex;align-items:center;justify-content:center;gap:7px;padding:6px;font-size:14px;white-space:nowrap}
+.primary{background:linear-gradient(140deg,#ffe0a4,#edbf7b);border-color:#ffe4b1;color:#242a25;font-weight:650}
+@media(hover:hover){button:enabled:hover{border-color:var(--gold);transform:translateY(-2px);filter:brightness(1.15)}}
+dialog{margin:auto;padding:24px;width:min(385px,92vw);background:#102d32;color:var(--milk);border:1px solid #8d9068;border-radius:22px;box-shadow:0 12px 80px #0007}
+dialog::backdrop{background:#031116dc}
+h2{font-size:30px;color:var(--gold)}
+dialog p{line-height:1.55;color:#d0e1d8;font-size:14px}dialog strong{color:var(--gold)}
+dialog .row{margin:10px 0}dialog .row button{flex:1}
+#page{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#page div{background:#193c3e;border:1px solid #819d8655;border-radius:11px;padding:7px 0;text-align:center;font:italic 16px Georgia,serif}
+#page canvas{width:100%;cursor:default;margin:0}
+#page small{display:block;margin:4px 0;color:#99cfc0;font:12px system-ui,sans-serif}
+@media(max-height:760px){main{padding-block:8px}h1{font-size:38px}.meta{margin-top:5px;padding-top:6px}.species{font-size:22px}canvas{max-width:min(480px,calc((100svh - 302px) * 1.22));margin:2px auto}footer{margin-top:9px}nav button{padding-block:7px;gap:4px}#guide{margin:3px 0 9px;font-size:12px}}
+@media(max-width:376px){.meta>span:not(.species){font-size:10px}.species{font-size:20px}.species:after,.species:before{margin:0 7px 4px}footer button{font-size:13px;gap:4px}nav small{gap:3px}nav b{gap:4px}nav small span{width:16px;height:16px}footer{gap:5px}}
+@media(orientation:landscape) and (max-height:570px) and (min-width:560px){
+ main{width:min(98vw,960px);display:grid;grid-template-columns:1fr 1fr;column-gap:16px;align-items:center;padding-inline:8px}
+ .plate{grid-row:1/6;grid-column:1}header,.controls,.meta,footer,.caption{grid-column:2}
+ canvas{max-width:min(460px,108svh)}h1{font-size:32px}.species{font-size:20px}#status{font-size:16px}
+ nav small{font-size:10px;gap:3px}nav b{gap:4px;font-size:18px}nav{gap:5px}footer button{gap:4px;font-size:12px}footer{gap:5px}.meta>span:not(.species){font-size:10px}.meta{margin-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<button id="collection" aria-label="Open collection" title="Collection"><svg viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V20Q7 18 12 21Q17 18 22 20V5Q17 3 12 6V21M5 9H9M15 9H19M5 13H9M15 13H19"/></svg></button>
+<h1>Fold<i>light</i></h1>
+<button id="help" aria-label="How to play" title="How to play"><svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 1 1 6.4 3.2c-2 1.5-2.4 1.6-2.4 3.8M12 19h.01" stroke-width="2.1"/></svg></button>
+</header>
+<div class="meta"><span id="stage"></span><span class="species" id="species"></span><span id="count"></span></div>
+<div class="plate"><canvas id="art" width="1320" height="1080" aria-label="Mirrored moth. Use the four controls below to fold its wings."></canvas></div>
+<div class="caption" aria-live="polite" aria-atomic="true"><div id="status"></div><p id="guide"></p></div>
+<nav class="controls" aria-label="Fold a wing pair. Values show current and target size."><button></button><button></button><button></button><button></button></nav>
+<footer>
+<button id="undo" title="Undo (Z)"><svg viewBox="0 0 24 24"><path d="M9 5L3 11L9 17M3 11H14Q21 11 21 18"/></svg>Undo</button>
+<button id="reset" title="Reset this moth (R)"><svg viewBox="0 0 24 24"><path d="M4 4V10H10M4 10A8.5 8.5 0 1 1 5 17"/></svg>Reset</button>
+<button class="primary" id="next"></button>
+</footer>
+</main>
+<dialog id="modal" aria-labelledby="dialogTitle">
+<h2 id="dialogTitle"></h2>
+<div id="rules">
+<p>Guide every numbered tip into its gold ring. A number moves both wings together.</p>
+<p>Tap <strong>1</strong> to grow pairs <strong>1 and 2</strong>. Tap <strong>2</strong> to grow <strong>2 and 3</strong>, and so on. <strong>4</strong> grows only the tail.</p>
+<p>Sizes cycle <strong>1 → 2 → 3 → 1</strong>. Each button shows the current size and the goal. A check means the pair fits.</p>
+<p>Try to collect all six moths in <strong>17 folds</strong>. Undo and reset give your folds back.</p>
+<p>Keys &nbsp; 1–4 fold · Z undo · R reset · H hint · Enter next</p>
+</div>
+<div id="album"><p id="score"></p><div id="page"></div><button id="replay" style="width:100%;margin-top:15px" title="Clear this collection and start again">Replay from moth 1</button></div>
+<div class="row"><button id="close" class="primary">Back to play</button></div>
+</dialog>
+<script>
+
+const levels=[
+ ['Ember',[2,1,0,1],[0,0,0,1]],
+ ['Lichen',[1,2,1,0],[0,0,1,0]],
+ ['Pearl',[2,0,2,2],[1,0,1,0]],
+ ['Lyra',[0,2,2,0],[0,1,2,0]],
+ ['Solstice',[2,2,1,1],[1,2,0,1]],
+ ['Aurora',[1,2,0,2],[2,1,1,2]]
+]
+const add=(a,k,n=1)=>a.map((v,i)=>(v+((i===k||i===k+1)?n:0)+3)%3)
+function begin(l){let s=l[1].slice();l[2].forEach((n,i)=>{s=add(s,i,-n)});return s}
+function hint(s,t){return s.findIndex((v,i)=>v!==t[i])}
+
+function procedural(n){
+ const words=['Echo','Iris','Flint','Dawn','Umbra','Frost','Cinder','Wisp','Tide','Opal','Bloom','Vesper','Violet','Moss','Reed','Dusk']
+ let z=(Math.imul(n+13,2654435761)>>>0)||1
+ function pick(m){z^=z<<13;z^=z>>>17;z^=z<<5;return (z>>>0)%m}
+ const t=Array.from({length:4},()=>pick(3)),m=[0,0,0,0]
+ let k=3+pick(5)
+ while(k){let i=pick(4);if(m[i]<2){m[i]++;k--}}
+ return [words[pick(words.length)],t,m]
+}
+// UI
+const el=id=>document.getElementById(id),art=el('art'),buttons=[...document.querySelectorAll('nav button')]
+let g=art.getContext('2d')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+const names=['Crown','Sail','Fan','Tail'],arms=[[103,-137],[191,-76],[164,57],[88,143]]
+const palettes=[
+ ['#fff1ac','#ff975c','#de5037','#4cd9c5','#197d85','#102e42'],
+ ['#ffe6a1','#deed75','#679e43','#8eeab1','#217f65','#122f3c'],
+ ['#fff6dc','#ffb7ab','#c36490','#d5c1ff','#755bad','#262b52'],
+ ['#dfebff','#a490ff','#6949c0','#6addff','#2372b9','#152648'],
+ ['#ffef9c','#f7b737','#b13c3e','#ff957b','#8f355c','#391f43'],
+ ['#e1ffbf','#7bf8bf','#018d8c','#a7abff','#7862bc','#192f5d']
+]
+let index=0,level,target,s,shown=[],past=[],total=0,finished=false,results=[],cue=-1,raf=0,glowUntil=0,clock=0
+const par=l=>l[2].reduce((a,b)=>a+b,0)
+const scale=v=>.60+.20*v
+function pt(i,v,side=1){return [side*arms[i][0]*scale(v),arms[i][1]*scale(v)]}
+const pi=Math.PI,tau=2*pi
+function color(fill,line,width){
+ if(fill){g.fillStyle=fill;g.fill()}
+ if(line){g.strokeStyle=line;g.lineWidth=width||1;g.stroke()}
+}
+function dot(x,y,r,c,line,w){g.beginPath();g.arc(x,y,r,0,tau);color(c,line,w)}
+function line(x,y,u,v,c,w=1){g.beginPath();g.moveTo(x,y);g.lineTo(u,v);color(null,c,w)}
+function star(x,y,r,c){
+ g.beginPath();g.moveTo(x,y-r);g.lineTo(x+r*.2,y-r*.2);g.lineTo(x+r*.74,y);g.lineTo(x+r*.2,y+r*.2);g.lineTo(x,y+r);g.lineTo(x-r*.2,y+r*.2);g.lineTo(x-r*.74,y);g.lineTo(x-r*.2,y-r*.2);g.closePath();color(c)
+}
+function oval(x,y,a,b,rot,c,l,w=1){g.beginPath();g.ellipse(x,y,a,b,rot,0,tau);color(c,l,w)}
+function backdrop(){
+ const h=g.createRadialGradient(0,0,12,0,0,181)
+ h.addColorStop(0,'#52716475');h.addColorStop(.76,'#285e5848');h.addColorStop(1,'#1e514a00');dot(0,0,182,h)
+ for(let i=0;i<156;i++){
+  let x=211*Math.sin(i*2.4143)*Math.sin(i*6.54),y=171*Math.cos(i*1.7028)
+  if(i%13===0)star(x,y,3+i%5,'#fbe5ac84')
+  else dot(x,y,.34+i%4*.22,i%3?'#c3dcd862':'#fbd59b82')
+ }
+ for(const r of [72,111,160,166])dot(0,0,r,null,r===166?'#ebd0945c':'#a1ccbe36',.7)
+ for(let i=0;i<120;i++){
+  const x=Math.cos(tau*i/120),y=Math.sin(tau*i/120),r=i%5===0?154:158
+  line(160*x,160*y,r*x,r*y,i%5?'#bde1ce68':'#fad18da8',.8)
+  if(i%30===0)star(166*x,166*y,8,'#ffe2a5')
+ }
+ for(const sign of [-1,1]){
+  line(0,sign*145,0,sign*103,'#f4ce8744')
+  star(0,sign*133,5,'#efcf91')
+  for(const a of [-1,1]){
+   g.save();g.scale(a,sign)
+   line(167,137,205,137,'#c2a97070');line(205,137,205,105,'#c2a97070')
+   star(197,129,4,'#f4d99896');g.restore()
+  }
+ }
+}
+// The same four landmarks shape each wing and its mirrored counterpart.
+function wing(q,p,plate){
+ const [[a,b],[c,d],[e,f],[h,j]]=q,[iv,sun,fire,sea,jade,ink]=p
+ g.lineJoin='round'
+ function wash(x,y,u,v,colors){
+  const gr=g.createLinearGradient(x,y,u,v)
+  colors.forEach((col,i)=>gr.addColorStop(i/(colors.length-1),col));return gr
+ }
+ function eye(x,y,r,col){
+  dot(x,y,r*1.18,ink+'c8',iv+'b3',1)
+  dot(x,y,r*.86,col)
+  dot(x,y,r*.60,ink)
+  dot(x-r*.21,y-r*.27,r*.22,'#fff8db')
+  dot(x+r*.28,y+r*.31,r*.094,'#fff8db')
+ }
+ function rib(x,y,tx,ty,u,v,co,w){
+  g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(tx,ty,u,v);color(null,co,w)
+ }
+ // Scalloped hindwing
+ g.beginPath();g.moveTo(3,-9);g.bezierCurveTo(e*.54,-46,e*1.13,f*.12,e,f)
+ g.quadraticCurveTo(e*.98,f+18,e*.84,f+21)
+ g.quadraticCurveTo(e*.75,f+44,(e+h)*.48,(f+j)*.54)
+ g.bezierCurveTo(h+7,j-16,h+14,j-3,h,j)
+ g.bezierCurveTo(h*.71,j+3,h*.70,j*.57,h*.41,j*.67)
+ g.bezierCurveTo(8,j*.69,12,42,3,24);g.closePath()
+ color(wash(10,9,h,j,[ink,sea+'ee',jade,ink]),iv+'b5',1.35)
+ g.save();g.clip()
+ for(let i=0;i<10;i++){
+  let v=i/9,x=e*(1-v)+h*v+24,y=f*(1-v)+j*v+25
+  rib(3,4,x*.64,y*.26,x,y,ink+'a8',i%2?1:2)
+  rib(3,4,x*.42,y*.68,x,y,iv+'62',.8)
+ }
+ for(let k=0;k<5;k++){
+  let v=.1+k*.18,x=(e*(1-v)+h*v)*.92,y=(f*(1-v)+j*v)*.91
+  oval(x,y,3,7,.35+v,iv+'c2',ink,1.2)
+ }
+ rib(12,j*.49,h,j*1.08,e,f*.51,ink+'cc',8)
+ rib(12,j*.49,h,j*1.02,e,f*.48,iv+'d8',1.6)
+ eye((e+h)*.322,(f+j)*.29,8+plate%3,sun)
+ g.restore()
+ // Forewing
+ g.beginPath();g.moveTo(3,-15)
+ g.bezierCurveTo(23,b*.49,a*.50,b+3,a,b)
+ g.bezierCurveTo(a+26,b-3,c*.89,d-41,c,d)
+ g.bezierCurveTo(c+8,d+37,c*.87,d*.2,c*.76,d*.11)
+ g.quadraticCurveTo(c*.69,17,c*.49,11)
+ g.quadraticCurveTo(c*.23,25,3,5);g.closePath()
+ color(wash(5,0,a,b,[ink,fire,sun,iv]),iv+'cf',1.5)
+ g.save();g.clip()
+ g.beginPath();g.moveTo(3,-12);g.quadraticCurveTo(a*.65,b*.73,a,b)
+ g.quadraticCurveTo(c*.79,b+11,c,d);g.quadraticCurveTo(c*.4,d*.91,3,-12);color(fire+'88')
+ g.beginPath();g.moveTo(3,4);g.quadraticCurveTo(c*.39,d*.64,c,d);g.lineTo(c+15,32);g.lineTo(3,35);color(ink+'ad')
+ for(let i=0;i<11;i++){
+  let v=i/10,x=a*.70*(1-v)+c*v+12,y=b*(1-v)+d*v*1.16-15
+  rib(5,-9,x*.66,y*.29,x,y,ink+'96',1.7)
+  rib(5,-9,x*.69,y*.32,x,y,iv+'83',.75)
+ }
+ for(let i=0;i<7;i++){
+  let v=i/6,x=c*(.32+.62*v),y=d*.93*v+3
+  oval(x,y,2.9,7+2*Math.sin(i),.8,sea+'d6',ink,1.3)
+ }
+ rib(a*.62,b*.9,c*1.01,b*1.15,c*.87,d*.22,ink+'db',13)
+ rib(a*.55,b*.84,c*.96,b*1.09,c*.79,d*.16,iv+'bf',1)
+ for(let k=0;k<8;k++){
+  const v=k/7,m=1-v
+  let x=a*.62*m*m+c*2.02*m*v+c*.87*v*v,y=b*.9*m*m+b*2.30*m*v+d*.22*v*v
+  dot(x,y,1.5+k%3*.43,iv)
+ }
+ const ox=a*.32+c*.27,oy=b*.32+d*.27
+ eye(ox,oy,Math.min(15,Math.hypot(ox,oy)*.17),sea)
+ for(let k=0;k<5;k++){let z=pi*.22+k*.36;dot(ox+19*Math.cos(z),oy+19*Math.sin(z),1.3,iv)}
+ for(let k=0;k<80;k++)dot(c*((k*91)%113)/113,b*((k*77)%97)/97,.35+(k%3)*.22,'#fff2c477')
+ g.restore()
+}
+function body(p){
+ for(let a of [-1,1]){
+  g.save();g.scale(a,1)
+  g.beginPath();g.moveTo(0,-29);g.quadraticCurveTo(6,-66,31,-81);color(null,'#ffeabf',1.4)
+  for(let k=0;k<11;k++){
+   const t=.24+.065*k,x=12*t+19*t*t,y=-29-74*t+22*t*t
+   line(x,y,x-1,y-9+2*t,'#fcd48e',.8);line(x,y,x+7,y-4,'#fcd48e',.8)
+  }
+  oval(31,-81,2.3,5,.85,p[0]);g.restore()
+ }
+ oval(0,12,7,35,0,'#102a2d','#ffd791',1.4)
+ for(let k=0;k<6;k++)oval(0,8+k*6.2,6.6-.55*k,4.6,0,p[1],'#402d28',1)
+ oval(0,-10,9,19,0,p[5],p[0],1.4)
+ oval(0,-12,4,13,0,p[1]);star(0,-11,8,p[0])
+ dot(0,-31,7,p[5],p[0],1.5);dot(-4,-33,1.75,p[0]);dot(4,-33,1.75,p[0])
+}
+function renderMoth(vals,id,plain=false){
+ const p=palettes[id%palettes.length],q=vals.map((v,i)=>pt(i,v))
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);wing(q,p,id);g.restore()
+ }
+ body(p)
+ if(plain)return
+ for(let i=0;i<4;i++)for(const side of [-1,1]){
+  const [x,y]=pt(i,vals[i],side),[u,v]=pt(i,target[i],side),ok=Math.hypot(x-u,y-v)<.5
+  const gold='#ffda89'
+  if(!ok){
+   g.setLineDash([3,4]);line(x,y,u,v,gold,1.8);g.setLineDash([])
+   dot(u,v,15,'#192e2e7d','#1e3435b5',4.7);dot(u,v,15,null,gold,2.3)
+   star(u,v,6,gold)
+  }
+  if(cue===i)dot(x,y,22,'#fcd57a29',gold,2)
+  dot(x,y,16,'#0c2527',ok?'#b8f6d9':gold,1.65)
+  if(ok)dot(x,y,12.5,'#c0f3d9')
+  g.fillStyle=ok?'#112f32':'#fff0c9';g.font='bold 16px sans-serif';g.textAlign='center';g.textBaseline='middle'
+  g.fillText(String(i+1),x,y+1)
+ }
+}
+function draw(){
+ g.setTransform(3,0,0,3,660,540);g.clearRect(-220,-180,440,360)
+ backdrop();renderMoth(shown,index)
+ if(finished&&!reduced&&clock<glowUntil){
+  const k=1-(glowUntil-clock)/1550
+  for(let i=0;i<52;i++){
+   const t=i*2.399,r=(.34+k*.76)*(110+i%9*9)
+   star(r*Math.cos(t),r*Math.sin(t),(3+i%5)*Math.sin(k*pi),'#fff1b9')
+  }
+ }
+}
+function frame(now){
+ clock=now
+ let moving=false
+ for(let i=0;i<4;i++){if(Math.abs(s[i]-shown[i])>.002){shown[i]+=(s[i]-shown[i])*.23;moving=true}else shown[i]=s[i]}
+ draw()
+ raf=moving||finished&&!reduced&&now<glowUntil?requestAnimationFrame(frame):0
+}
+const icon=d=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+d+'"/></svg>'
+const arrow=icon('M3 12H21M14 5L21 12L14 19'),check=icon('M4 12L9 17L20 6'),spark=icon('M10 3Q10 12 2 13Q10 13 10 22Q11 13 19 13Q10 12 10 3ZM18 2V8M15 5H21')
+const folds=n=>n+(n===1?' fold':' folds')
+function paint(){
+ const old=finished
+ finished=hint(s,target)<0
+ if(finished&&!old)glowUntil=performance.now()+1550
+ el('stage').textContent=index<6?'Moth 0'+(index+1)+' / 06':'Wild '+(index-5)
+ el('species').textContent=level[0]
+ el('count').textContent=folds(past.length)
+ buttons.forEach((b,i)=>{
+  const ok=s[i]===target[i]
+  b.innerHTML='<small><span>'+(i+1)+'</span>'+names[i]+'</small><b>'+(s[i]+1)+(ok?check:arrow)+'<em>'+(target[i]+1)+'</em></b>'
+  b.className=(ok?'ok ':'')+(cue===i?'cue':'')
+  b.disabled=finished
+  b.setAttribute('aria-label',(i+1)+' '+names[i]+', size '+(s[i]+1)+', target '+(target[i]+1)+(ok?', matched':''))
+ })
+ const n=s.filter((v,i)=>v===target[i]).length
+ let msg=index===0&&!past.length?'Tap 4 to fit the tail into the gold rings.':n+' of 4 pairs matched'
+ let guide='Grow this pair and the next. Sizes go 1 → 2 → 3 → 1.'
+ if(index===0&&!past.length){cue=3;buttons[3].className='cue';guide='Tap the wings or use the numbered buttons.'}
+ if(index===1&&!past.length){msg='Tap 3 to grow both the fan and tail.';guide='Each tap grows two pairs. Only the tail moves alone.';buttons[2].className='cue'}
+ if(cue>=0&&!(index===0&&!past.length)){
+  const d=(3+target[cue]-s[cue])%3
+  msg='Tap '+(cue+1)+' · '+names[cue]+(d===2?' twice.':' once.')
+ }
+ if(finished){
+  msg=index===5?'Collection complete!':level[0]+(past.length===par(level)?' · Perfect!':' · Collected!')
+  guide=index===5?folds(total+past.length)+' across six moths · Minimum 17':folds(past.length)+' · Minimum '+par(level)
+ }
+ el('status').textContent=msg;el('guide').textContent=guide
+ el('undo').disabled=!past.length
+ el('next').innerHTML=finished?(index===5?'Go wild':'Next moth')+arrow:spark+'Hint'
+ if(reduced)shown=s.slice()
+ if(!raf)raf=requestAnimationFrame(frame)
+}
+function start(){
+ level=levels[index]||procedural(index-5);target=level[1];s=begin(level);shown=s.slice();past=[];cue=-1;finished=false;paint()
+}
+function fold(i){if(finished)return;past.push(s);s=add(s,i);cue=-1;paint()}
+buttons.forEach((b,i)=>b.onclick=()=>fold(i))
+el('undo').onclick=()=>{if(past.length){s=past.pop();cue=-1;paint()}}
+el('reset').onclick=start
+el('next').onclick=()=>{
+ if(!finished){cue=hint(s,target);paint();buttons[cue].focus({preventScroll:true});return}
+ if(index<6){results[index]=past.length;total+=past.length}
+ index++;start()
+}
+art.onclick=e=>{
+ const r=art.getBoundingClientRect(),x=Math.abs((e.clientX-r.left)*440/r.width-220),y=(e.clientY-r.top)*360/r.height-180
+ const distances=shown.map((v,i)=>Math.min(...[v,target[i]].map(k=>{const [u,w]=pt(i,k);return Math.hypot(x-u,y-w)})))
+ const d=Math.min(...distances);if(d<33)fold(distances.indexOf(d))
+}
+const modal=el('modal')
+function openBook(rules){
+ el('rules').hidden=!rules;el('album').hidden=rules
+ el('dialogTitle').textContent=rules?'How to play':'Moth collection'
+ if(!rules){
+  const found=Math.min(6,index+Number(finished))
+  el('score').textContent=found+' of 6 collected · '+folds(total+(finished&&index<6?past.length:0))+' · Goal 17'
+  el('page').innerHTML=levels.map((l,i)=>'<div><canvas id="mini'+i+'" width="264" height="216"></canvas>'+l[0]+'<small>'+(i<found?folds(results[i]??past.length):'—')+'</small></div>').join('')
+  let main=g
+  for(let i=0;i<6;i++){
+   const c=el('mini'+i);g=c.getContext('2d')
+   g.setTransform(.6,0,0,.6,132,108)
+   if(i<found)renderMoth(levels[i][1],i,true)
+   else{dot(0,0,100,null,'#c9dfcd44',4);star(0,0,34,'#c9dfcd88')}
+  }
+  g=main;el('replay').hidden=found<6
+ }
+ modal.showModal()
+}
+el('collection').onclick=()=>openBook(false)
+el('help').onclick=()=>openBook(true)
+el('close').onclick=()=>modal.close()
+el('replay').onclick=()=>{modal.close();results=[];index=0;total=0;start()}
+document.addEventListener('keydown',e=>{
+ if(modal.open||e.repeat||e.altKey||e.ctrlKey||e.metaKey)return
+ const k=e.key.toLowerCase()
+ if(/^[1-4]$/.test(k))fold(Number(k)-1)
+ else if(k==='z')el('undo').onclick()
+ else if(k==='r')start()
+ else if(k==='h'&&!finished)el('next').onclick()
+ else if(finished&&k==='enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();el('next').onclick()}
+ else if(k==='?')openBook(true)
+})
+start()
+</script>
+</body>
+</html>
